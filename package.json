@@ -1,0 +1,16 @@
+{
+  "name": "shell",
+  "version": "1.0.0",
+  "description": "A commend line interface to handle some functionality like note taking app",
+  "license": "ISC",
+  "author": "Abderrahmane Bouzemlal",
+  "type": "module",
+  "main": "index.js",
+  "bin": "./index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "prettier": "^3.6.2"
+  }
+}

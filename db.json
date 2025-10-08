@@ -1,0 +1,35 @@
+{
+  "notes": [
+    {
+      "id": "c63daa8a-93f8-46ed-bf60-3407a67a371d",
+      "title": "welcoming note",
+      "content": "welcome to Abderrahmane's note",
+      "tags": [
+        "welcome",
+        ""
+      ],
+      "createAt": 1759926331971
+    },
+    {
+      "id": "e44e930b-0424-4196-8e51-39e470e3280a",
+      "title": "welcoming note",
+      "content": "welcome to Abderrahmane's note",
+      "tags": [
+        "welcome",
+        "begining"
+      ],
+      "createAt": 1759926486589
+    },
+    {
+      "id": "4de6c2fc-8504-4983-ac46-78337058c5ae",
+      "title": "what is life",
+      "content": "life is a test from god to see if we are worth it or not",
+      "tags": [
+        "life",
+        "meaning",
+        "religious"
+      ],
+      "createAt": 1759927060051
+    }
+  ]
+}

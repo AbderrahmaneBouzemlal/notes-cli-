@@ -51,6 +51,14 @@ export const find = async(args) => {
 
 export const view = async(id) => {
   const db = await getDB();
+
+  if (id.length < 1) {
+    console.log("Insufficient args");
+    return true;
+  }
+
+  id = id[0];
+
   const note = db.notes.find(note => note.id === id);
   
   if (!note) {
@@ -67,6 +75,13 @@ export const view = async(id) => {
 
 export const remove = async (id) => {
   const db = await getDB();
+
+    if (id.length < 1) {
+    console.log("Insufficient args");
+    return true;
+  }
+
+  id = id[0];
   const noteIndex = db.notes.findIndex(note => note.id === id);
   
   if (noteIndex === -1) {

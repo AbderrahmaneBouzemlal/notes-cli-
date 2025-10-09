@@ -124,7 +124,7 @@ export const remove = async (ids, cli) => {
     console.log(formatWarning('Operation cancelled'));
     return true;
   }
-  
+
   noteIndexs.forEach((index) => {
     const note = db.notes[index];
     db.notes.splice(index, 1);

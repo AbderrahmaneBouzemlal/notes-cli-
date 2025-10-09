@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 import { argv } from 'process';
 import readline from 'readline';
-import { create, list, update, remove, find, clean, view } from './src/notesCommands.js'
+import { create, list, update, remove, find, clean, view } from './src/notesCommands.js';
 import { parseArgs } from './src/utils.js';
+import { formatError, formatInfo, theme } from './src/styles.js';
+import chalk from 'chalk';
 
 class CLI {
   constructor() {
     this.rl = readline.createInterface({
       input: process.stdin,
-      output: process.stdout
+      output: process.stdout,
     });
     this.commands = {
       help: this.showHelp.bind(this),
@@ -16,38 +18,41 @@ class CLI {
       exit: this.exit.bind(this),
       create: create.bind(this),
       list: list.bind(this),
-      update: update.bind(this),
+      update: this.update.bind(this),
       remove: remove.bind(this),
       find: find.bind(this),
-      clean: clean.bind(this),
+      clean: this.clean.bind(this),
       view: view.bind(this),
+      remove: this.remove.bind(this),
     };
   }
 
   async start() {
-    console.log("The Note taking app is starting...\n");
-    console.log("Type 'help' for available commands\n");
-    
+    console.log(chalk.cyan.bold('\n Note Taking App\n'));
+    console.log(theme.dim("Type 'help' for available commands\n"));
+
     while (true) {
       try {
-        const input = await this.input("#: ");
+        const input = await this.input(theme.accent('# '));
         const args = parseArgs(input);
-        
+
         if (args.length === 0) continue;
-        
+
         const command = args.shift();
-        
+
         if (this.commands[command]) {
           const shouldContinue = await this.commands[command](args);
           if (!shouldContinue) break;
         } else {
-          console.log(`Unknown command: '${command}'. Type 'help' for available commands.`);
+          console.log(
+            formatError(`Unknown command: '${command}'. Type 'help' for available commands.`)
+          );
         }
       } catch (error) {
-        console.error('Error executing command:', error.message);
+        console.log(formatError(`Error executing command: ${error.message}`));
       }
     }
-    
+
     this.rl.close();
   }
 
@@ -58,25 +63,60 @@ class CLI {
   }
 
   showHelp() {
-    console.log('\n📖 Available Commands:');
-    console.log('\n🔧 System Commands:');
-    console.log('  help              - Show this help message');
-    console.log('  clear             - Clear the screen');
-    console.log('  exit              - Exit the CLI');
-    console.log('\n📝 Note Commands:');
-    console.log('  create <title> <content> [--tags tag1 tag2]  - Create a new note');
-    console.log('  list                                          - List all notes');
-    console.log('  find <keyword> [--tags tag1 tag2]             - Find notes by keyword or tags');
-    console.log('  view <id>                                     - View a specific note');
-    console.log('  update <id> <title> <content> [--tags]        - Update a note');
-    console.log('  remove <id>                                   - Remove a note');
-    console.log('  clean                                         - Remove all notes');
-    console.log('\n💡 Examples:');
-    console.log('  create "My Note" "Note content" --tags work urgent');
-    console.log('  find "meeting" -t work');
-    console.log('  update abc-123 "Updated Title" "New content"');
-    console.log('');
-    return true;
+    const separator = theme.dim('─'.repeat(60));
+
+    console.log('\n' + chalk.cyan.bold(' Available Commands'));
+    console.log(separator);
+
+    console.log(chalk.yellow.bold('\n🔧 System Commands:'));
+    console.log(
+      `  ${theme.highlight('help')}              ${theme.dim('- Show this help message')}`
+    );
+    console.log(`  ${theme.highlight('clear')}             ${theme.dim('- Clear the screen')}`);
+    console.log(`  ${theme.highlight('exit')}              ${theme.dim('- Exit the CLI')}`);
+
+    console.log(chalk.yellow.bold('\n Note Commands:'));
+    console.log(
+      `  ${theme.highlight('create')} ${theme.accent('<title> <content> [--tags tag1 tag2]')}`
+    );
+    console.log(`    ${theme.dim('Create a new note')}`);
+    console.log(`  ${theme.highlight('list')}`);
+    console.log(`    ${theme.dim('List all notes')}`);
+    console.log(`  ${theme.highlight('find')} ${theme.accent('<keyword> [--tags tag1 tag2]')}`);
+    console.log(`    ${theme.dim('Find notes by keyword or tags')}`);
+    console.log(`  ${theme.highlight('view')} ${theme.accent('<id>')}`);
+    console.log(`    ${theme.dim('View a specific note')}`);
+    console.log(
+      `  ${theme.highlight('update')} ${theme.accent('<id> <title> <content> [--tags]')}`
+    );
+    console.log(`    ${theme.dim('Update a note')}`);
+    console.log(`  ${theme.highlight('remove')} ${theme.accent('<id>')}`);
+    console.log(`    ${theme.dim('Remove a note')}`);
+    console.log(`  ${theme.highlight('clean')}`);
+    console.log(`    ${theme.dim('Remove all notes')}`);
+
+    console.log(chalk.yellow.bold('\n💡 Examples:'));
+    console.log(
+      `  ${theme.dim('$')} ${theme.accent('create "My Note" "Note content" --tags work urgent')}`
+    );
+    console.log(`  ${theme.dim('$')} ${theme.accent('find "meeting" -t work')}`);
+    console.log(
+      `  ${theme.dim('$')} ${theme.accent('update abc-123 "Updated Title" "New content"')}`
+    );
+
+    console.log(separator + '\n');
+  }
+
+  clean() {
+    return clean(this);
+  }
+
+  remove(args) {
+    return remove(args, this);
+  }
+
+  update(args) {
+    return update(args, this);
   }
 
   clearScreen() {
@@ -85,7 +125,7 @@ class CLI {
   }
 
   exit() {
-    console.log('Goodbye! 👋');
+    console.log(chalk.cyan('\nGoodbye!\n'));
     return false;
   }
 }
@@ -100,23 +140,25 @@ async function main() {
     const args = argv.slice(2);
     const command = args.shift();
     const cli = new CLI();
-    
+
     if (cli.commands[command]) {
       try {
         await cli.commands[command](args);
         process.exit(0);
       } catch (error) {
-        console.error('Error:', error.message);
+        console.log(formatError(`Error: ${error.message}`));
         process.exit(1);
       }
     } else {
-      console.log(`Unknown command: '${command}'. Type 'help' for available commands.`);
+      console.log(
+        formatError(`Unknown command: '${command}'. Type 'help' for available commands.`)
+      );
       process.exit(1);
     }
   }
 }
 
-main().catch(error => {
-  console.error('Fatal error:', error);
+main().catch((error) => {
+  console.log(formatError(`Fatal error: ${error.message}`));
   process.exit(1);
 });

@@ -1,5 +1,5 @@
 import { saveDB, getDB, insert } from './db.js';
-import { processOptions, inputPrompt, confirmPrompt } from './utils.js';
+import { processOptions } from './utils.js';
 
 import {
   formatSuccess,

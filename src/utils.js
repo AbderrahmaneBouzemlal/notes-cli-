@@ -58,24 +58,6 @@ export const processOptions = (args, allowedOptions) => {
   return tags;
 };
 
-export const inputPrompt = async (question) => {
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-  return new Promise((resolve) => {
-    rl.question(question, (answer) => {
-      rl.close();
-      resolve(answer);
-    });
-  });
-};
-
-export const confirmPrompt = async (question) => {
-  const answer = await inputPrompt(`${question} (y/n): `);
-  return answer.toLowerCase() === 'y' || answer.toLowerCase() === 'yes';
-};
-
 export const openEditor = async (fileType, initialText = '') => {
   if (!['json', 'txt'].includes(fileType)) {
     throw new Error('Unsupported file type. Only "json" and "txt" are supported.');
